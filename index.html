@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LogMend: check and fix your 2026 mileage log</title>
+<meta name="description" content="The IRS business mileage rate changed on July 1, 2026. Check your log free: find trips with missing details, duplicates and the wrong rate, then fix them in one pass.">
+<meta property="og:title" content="LogMend: check and fix your 2026 mileage log"><meta property="og:description" content="2026 has two IRS mileage rates: 72.5¢ and 76¢. Check your log free in your browser."><meta name="theme-color" content="#00573f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300573f'/%3E%3Cpath d='M11 7v17h13' fill='none' stroke='%23ffc20e' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Overpass+Mono:wght@600&display=swap" rel="stylesheet">
+<style>:root{--sign:#00573f;--sign-d:#003f2e;--ink:#17201c;--mute:#56635d;--paper:#f7f8f4;--card:#fff;--line:#d5dbd4;--amber:#ffc20e;--red:#a92b1d;--sans:Overpass,"Helvetica Neue",Arial,sans-serif;--mono:"Overpass Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.015em;text-wrap:balance}p{margin:0}a{color:var(--sign)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.btn{display:inline-block;font:700 17px/1 var(--sans);padding:16px 22px 14px;border-radius:8px;border:2px solid var(--ink);background:var(--amber);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn:hover{background:#ffd047}.btn.alt{background:transparent;border-color:currentColor;color:inherit}.btn.alt:hover{background:rgba(0,0,0,.06)}
+:focus-visible{outline:3px solid #2b7fff;outline-offset:2px}
+label{font-weight:600;font-size:15px}input,select{font:inherit;padding:9px 10px;border:1px solid #9aa69f;border-radius:6px;background:#fff;color:var(--ink);width:100%}
+table{border-collapse:collapse;width:100%}.num{font-family:var(--mono);font-variant-numeric:tabular-nums}.err{color:var(--red)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:no-preference){.btn{transition:background .15s}}
+
+.hero{background:var(--sign);color:#fff;padding:22px 0 60px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px}.top b{font-size:22px;letter-spacing:-.02em}.top a{color:#fff}
+.hg{display:grid;grid-template-columns:1.15fr 1fr;gap:52px;align-items:center}.hero h1{font-size:clamp(36px,5.4vw,58px);font-weight:800}.hero p{font-size:19px;margin:20px 0 28px;max-width:34em}.cta{display:flex;gap:12px;flex-wrap:wrap}.hero .btn{border-color:var(--amber)}.hero .btn.alt{border-color:#fff}.hero .btn.alt:hover{background:var(--sign-d)}
+.sign{border:4px solid #fff;border-radius:18px;padding:24px 28px;font-weight:700}.sign div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:clamp(18px,2.3vw,24px);padding:10px 0}.sign b{font-size:clamp(38px,5vw,56px);line-height:1;font-weight:800}.sign div+div{border-top:4px solid #fff;padding-top:20px}
+section{padding:60px 0}section h2{font-size:clamp(28px,3.6vw,38px);font-weight:800}.lead{margin:12px 0 26px;max-width:62ch;color:var(--mute);font-size:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}.two>*,.hg>*{min-width:0}.calc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}.calc input{font:600 22px var(--mono);margin:6px 0 16px}.out{font:600 clamp(32px,5vw,46px)/1.1 var(--mono)}
+#drop{border:2px dashed #7f8f86;border-radius:10px;padding:36px 22px;text-align:center;background:#fff}#drop.on{border-color:var(--sign);background:#eaf3ee}#drop p{margin:8px auto 18px;max-width:46ch;color:var(--mute)}
+#res{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}#res h3{font-size:25px}#res li{margin:7px 0}#res .btn{margin-top:14px}
+.band{background:#e9eee8}td,th{padding:13px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:15px}
+.buy{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:30px}.price{font-size:54px;font-weight:800;line-height:1}.buy ul{padding-left:20px;margin:18px 0 24px}.buy li{margin:7px 0}
+details{border-bottom:1px solid var(--line);padding:15px 0;max-width:760px}summary{font-weight:700;cursor:pointer;font-size:18px}details p{margin-top:9px;max-width:68ch}
+footer{padding:30px 0 50px;color:var(--mute);font-size:15px}footer p{max-width:85ch}
+@media(max-width:800px){.hg,.two{grid-template-columns:1fr;gap:28px}section{padding:44px 0}.top{margin-bottom:30px}}
+</style></head><body>
+<div class="hero"><div class="wrap"><div class="top"><b>LogMend</b><a href="#buy">Get it for $9</a></div><div class="hg"><div><h1>Your 2026 mileage log needs two rates</h1><p>The IRS raised the business rate on July 1. LogMend checks the log you already have, applies the right rate to each trip, and shows you which entries still need fixing before you file.</p><div class="cta"><a class="btn" href="#check">Check my log free</a><a class="btn alt" href="#calc">Do the quick math</a></div></div>
+<div class="sign" role="img" aria-label="2026 business rates: 72.5 cents January to June, 76 cents July to December"><div><span>Jan – Jun</span><b>72.5¢</b></div><div><span>Jul – Dec</span><b>76¢</b></div></div></div></div></div>
+
+<section id="calc"><div class="wrap"><h2>What your miles are worth</h2><p class="lead">For self-employed drivers, contractors and anyone who takes the standard mileage rate on Schedule C.</p><div class="two"><div class="calc"><label for="m1">Business miles, January to June</label><input id="m1" inputmode="decimal" value="6000"><label for="m2">Business miles, July to December</label><input id="m2" inputmode="decimal" value="8000"></div><div class="calc"><p>Deduction at the correct rates</p><p class="out" id="o1" aria-live="polite"></p><p id="o2" style="margin-top:14px"></p></div></div></div></section>
+
+<section id="check" class="band"><div class="wrap"><h2>Check your log free</h2><p class="lead">Use a CSV export from your tracking app, Excel or Google Sheets. The check runs in your browser and the file is not uploaded.</p><div id="drop"><h3>Drop a CSV here</h3><p>It needs a date column and a miles column, or odometer start and end.</p><input type="file" id="file" accept=".csv,.tsv,.txt" hidden><button class="btn" id="pick">Choose a file</button> <button class="btn alt" id="demo">Try a sample log</button></div><div id="res" role="status" hidden></div></div></section>
+
+<section><div class="wrap"><h2>What it looks for</h2><p class="lead">The IRS expects a record of the date, miles, destination and business purpose of each trip.</p><div class="scroll"><table><thead><tr><th>Problem</th><th>What LogMend does</th></tr></thead><tbody>
+<tr><td><b>One rate used all year</b></td><td>Recalculates every trip by its date and flags amounts that don't match.</td></tr>
+<tr><td><b>Missing purpose or destination</b></td><td>Lists each trip so you can fill it in from your calendar, receipts or app history.</td></tr>
+<tr><td><b>Duplicate trips</b></td><td>Catches repeats, which are common after merging two apps or exports.</td></tr>
+<tr><td><b>Odometer errors</b></td><td>Finds readings that run backwards, overlap or disagree with the miles entered.</td></tr>
+<tr><td><b>Bad dates and typos</b></td><td>Finds trips outside 2026, unreadable dates and unusually long entries.</td></tr></tbody></table></div><p class="lead" style="margin-top:22px">It never invents trips or fills in details for you. A made-up log is worse than an incomplete one.</p></div></section>
+
+<section id="buy" class="band"><div class="wrap two"><div><h2>Fix it once and keep it</h2><p class="lead">The free check tells you what is wrong. The download lets you fix it and gives you a clean log for your files or tax preparer.</p></div><div class="buy"><p class="price">$9</p><p>One payment in US dollars. No subscription.</p><ul><li>Log checker with trip-by-trip editing, for as many logs as you like</li><li>Clean CSV and a printable report with both rates subtotaled</li><li>Business-use percentage from your odometer</li><li>Excel log with 2026 rates built in, which also opens in Google Sheets</li><li>Works offline on Mac or Windows in a current browser</li></ul><p><b>Checkout opens soon.</b> The free check above works now.</p></div></div></section>
+
+<section><div class="wrap"><h2 style="margin-bottom:14px">Questions</h2>
+<details><summary>Can't I do this in a spreadsheet?</summary><p>Yes. If your log is complete, a date column and one formula will handle the two rates, and the calculator above is free. LogMend is for logs with gaps, duplicates or entries from several sources.</p></details>
+<details><summary>Does it track my trips?</summary><p>No. It works on trips you have already recorded. For automatic GPS tracking you need a phone app.</p></details>
+<details><summary>Can everyone use the standard mileage rate?</summary><p>No. There are limits, for example if you claimed certain depreciation on the car or run five or more cars at once. Employees generally can't deduct unreimbursed mileage on a federal return. IRS Publication 463 has the rules.</p></details>
+<details><summary>Where do the rates come from?</summary><p>The <a href="https://www.irs.gov/tax-professionals/standard-mileage-rates">IRS standard mileage rates page</a>. Medical miles are 20.5¢ then 23.5¢, and charity miles are 14¢ all year.</p></details></div></section>
+<footer><div class="wrap"><p>LogMend is a record-keeping tool, not tax advice, and is not affiliated with the IRS. Ask a tax professional about your own situation.</p></div></footer>
+<script>/* LogMend engine: parses a mileage log, applies the 2026 IRS rate by trip date, flags record problems. */
+(function (root) {
+  const RATES = { // cents per mile, irs.gov/tax-professionals/standard-mileage-rates
+    business: [72.5, 76], medical: [20.5, 23.5], charity: [14, 14], personal: [0, 0]
+  };
+  const FIELDS = {
+    date: ['date', 'trip date', 'start date', 'start time', 'started', 'day', 'start'],
+    miles: ['miles', 'business miles', 'distance', 'distance (mi)', 'distance (miles)', 'total miles', 'mileage', 'trip miles', 'miles driven', 'mi'],
+    from: ['from', 'start location', 'origin', 'start address', 'starting location', 'pickup'],
+    to: ['to', 'end location', 'destination', 'end address', 'ending location', 'location', 'place', 'dropoff'],
+    purpose: ['purpose', 'business purpose', 'reason', 'notes', 'note', 'description', 'client'],
+    category: ['category', 'type', 'classification', 'trip type', 'class'],
+    odoStart: ['odometer start', 'start odometer', 'starting odometer', 'odo start', 'begin odometer', 'beginning odometer'],
+    odoEnd: ['odometer end', 'end odometer', 'ending odometer', 'odo end', 'finish odometer'],
+    amount: ['amount', 'deduction', 'value', 'total', 'potential', 'reimbursement']
+  };
+  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[_\-]+/g, ' ').replace(/[*:#]/g, '').replace(/\s+/g, ' ').trim();
+
+  function parseCSV(text) {
+    text = String(text).replace(/^\uFEFF/, '');
+    // Judge by the widest of the first lines: exports may start with a title line that has no delimiter.
+    const head = text.split(/\r?\n/).slice(0, 25);
+    const delim = [',', '\t', ';'].map(d => [d, Math.max(...head.map(l => l.split(d).length))]).sort((a, b) => b[1] - a[1])[0][0];
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"' && cell.trim() === '') { q = true; cell = ''; }
+      else if (c === delim) { row.push(cell.trim()); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell.trim()); rows.push(row); }
+    return rows.filter(r => r.some(c => c !== ''));
+  }
+
+  function mapHeaders(headers) {
+    const h = headers.map(norm), map = {}, used = new Set();
+    for (const f in FIELDS) for (const name of FIELDS[f]) {
+      const i = h.findIndex((x, k) => x === name && !used.has(k));
+      if (i >= 0) { map[f] = i; used.add(i); break; }
+    }
+    return map;
+  }
+  // Exports often carry title lines above the real header row.
+  function findHeader(rows) {
+    for (let i = 0; i < Math.min(rows.length, 25); i++) {
+      const m = mapHeaders(rows[i]);
+      if (m.date != null && (m.miles != null || (m.odoStart != null && m.odoEnd != null))) return { index: i, map: m };
+    }
+    return { index: 0, map: mapHeaders(rows[0] || []) };
+  }
+
+  const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  function parseDate(s) {
+    s = String(s || '').trim(); let m, y, mo, d;
+    if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/))) [y, mo, d] = [+m[1], +m[2], +m[3]];
+    else if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?!\d)/))) [mo, d, y] = [+m[1], +m[2], +m[3]];
+    else if ((m = s.match(/^(?:[a-z]{3,9},?\s+)?([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i))) [mo, d, y] = [MON.indexOf(m[1].slice(0, 3).toLowerCase()) + 1, +m[2], +m[3]];
+    else if ((m = s.match(/^(\d{1,2})[\s-]([a-z]{3,9})[\s-](\d{4}|\d{2})/i))) [d, mo, y] = [+m[1], MON.indexOf(m[2].slice(0, 3).toLowerCase()) + 1, +m[3]];
+    else return null;
+    if (y < 100) y += 2000;
+    const t = new Date(Date.UTC(y, mo - 1, d));
+    if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return null;
+    return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  function num(s) {
+    s = String(s == null ? '' : s).replace(/[$,\s]|mi(les)?\.?$/gi, '');
+    return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : null;
+  }
+  function category(s) {
+    s = norm(s);
+    if (!s) return 'business';
+    if (/personal|commut/.test(s)) return 'personal';
+    if (/medic|doctor/.test(s)) return 'medical';
+    if (/charit|volunt/.test(s)) return 'charity';
+    if (/business|work|deliver|rideshare|uber|lyft|doordash|gig|client/.test(s)) return 'business';
+    return 'unknown';
+  }
+  const rateFor = (iso, cat) => (RATES[cat] || RATES.personal)[iso >= '2026-07-01' ? 1 : 0];
+
+  function toTrips(rows, header) {
+    const m = header.map, g = (r, f) => (m[f] == null ? '' : r[m[f]] || '');
+    return rows.slice(header.index + 1)
+      .filter(r => !/^(grand |sub)?totals?\b/i.test(r.find(c => c) || ''))
+      .map((r, i) => ({
+        n: i + 1, date: g(r, 'date'), miles: g(r, 'miles'), from: g(r, 'from'), to: g(r, 'to'), purpose: g(r, 'purpose'),
+        category: g(r, 'category'), odoStart: g(r, 'odoStart'), odoEnd: g(r, 'odoEnd'), amount: g(r, 'amount')
+      }));
+  }
+
+  // opts.corrected: amounts are replaced by the recalculated ones, so a wrong rate is a note, not an open issue.
+  function audit(trips, opts) {
+    const corrected = !!(opts && opts.corrected);
+    // t.checked: the user reviewed this trip, so warnings are cleared. Errors always stay.
+    const checked = new Set(trips.filter(t => t.checked).map(t => t.n));
+    const issues = [], seen = new Map(), add = (t, level, code, msg) => { if (!(level === 'warn' && checked.has(t.n))) issues.push({ n: t.n, level, code, msg }); };
+    const out = trips.map(t => {
+      const c = { n: t.n, iso: parseDate(t.date), from: t.from, to: t.to, purpose: t.purpose, cat: category(t.category), odoStart: num(t.odoStart), odoEnd: num(t.odoEnd), counted: false, rate: 0, deduction: 0 };
+      let mi = num(t.miles);
+      const odo = c.odoStart != null && c.odoEnd != null ? +(c.odoEnd - c.odoStart).toFixed(1) : null;
+      if (!c.iso) add(t, 'error', 'date', t.date ? `Date "${t.date}" can't be read` : 'Date is missing');
+      else if (!c.iso.startsWith('2026')) add(t, 'error', 'year', `Trip is dated ${c.iso}, outside 2026`);
+      if (odo != null && odo < 0) add(t, 'error', 'odometer', 'Ending odometer is lower than starting odometer');
+      if (mi == null && odo != null && odo >= 0) { mi = odo; add(t, 'info', 'filled', `Miles were blank; ${odo} taken from your odometer readings`); }
+      else if (mi == null) add(t, 'error', 'miles', t.miles ? `Miles "${t.miles}" isn't a number` : 'Miles are missing');
+      else if (odo != null && odo >= 0 && Math.abs(odo - mi) > 1) add(t, 'warn', 'mismatch', `Miles say ${mi}, odometer says ${odo}`);
+      if (mi != null && mi <= 0) add(t, 'error', 'miles', 'Miles must be more than zero');
+      if (mi > 400) add(t, 'warn', 'long', `${mi} miles in one entry. Check for a typo or a combined week`);
+      if (c.cat === 'unknown') add(t, 'error', 'category', `Category "${t.category}" isn't recognized, so the trip isn't counted`);
+      if (c.cat === 'business' && !t.purpose) add(t, 'warn', 'purpose', 'Business purpose is missing');
+      if (c.cat !== 'personal' && !t.to) add(t, 'warn', 'place', 'Destination is missing');
+      if (c.iso && mi != null) {
+        const k = [c.iso, mi, norm(t.from), norm(t.to), norm(t.purpose), c.odoStart, c.odoEnd].join('|');
+        if (seen.has(k)) add(t, 'warn', 'duplicate', `Looks identical to trip ${seen.get(k)}`); else seen.set(k, t.n);
+      }
+      c.miles = mi;
+      c.counted = !!(c.iso && c.iso.startsWith('2026') && mi > 0 && RATES[c.cat] && c.cat !== 'personal' && !(odo != null && odo < 0));
+      if (c.counted) {
+        c.rate = rateFor(c.iso, c.cat); c.deduction = mi * c.rate / 100;
+        const a = num(t.amount);
+        if (a != null && a > 0 && Math.abs(a - c.deduction) > Math.max(0.05, c.deduction * 0.005))
+          add(t, corrected ? 'info' : 'warn', 'rate', corrected ? `Corrected from $${a.toFixed(2)} to $${c.deduction.toFixed(2)}` : `Your log shows $${a.toFixed(2)}. At ${c.rate}¢ it comes to $${c.deduction.toFixed(2)}`);
+      }
+      return c;
+    });
+    const o = out.filter(t => t.iso && t.odoStart != null && t.odoEnd != null && t.odoEnd >= t.odoStart).sort((a, b) => a.odoStart - b.odoStart);
+    for (let i = 1; i < o.length; i++) if (o[i].odoStart < o[i - 1].odoEnd - 0.5 && !(o[i].odoStart === o[i - 1].odoStart && o[i].odoEnd === o[i - 1].odoEnd))
+      add(o[i], 'warn', 'overlap', `Odometer range overlaps trip ${o[i - 1].n}`);
+    const s = { trips: out.length, counted: 0, h1Miles: 0, h2Miles: 0, h1: 0, h2: 0, medical: 0, charity: 0, medicalMiles: 0, charityMiles: 0 };
+    for (const t of out) if (t.counted) {
+      s.counted++;
+      if (t.cat === 'business') { const h = t.iso >= '2026-07-01' ? 'h2' : 'h1'; s[h + 'Miles'] += t.miles; s[h] += t.deduction; }
+      else { s[t.cat] += t.deduction; s[t.cat + 'Miles'] += t.miles; }
+    }
+    s.businessMiles = s.h1Miles + s.h2Miles; s.business = s.h1 + s.h2; s.flatGap = s.h2Miles * 0.035;
+    issues.sort((a, b) => a.n - b.n);
+    return { trips: out, issues, summary: s };
+  }
+  function auditText(text) {
+    const rows = parseCSV(text), header = findHeader(rows);
+    const ok = header.map.date != null && (header.map.miles != null || (header.map.odoStart != null && header.map.odoEnd != null));
+    if (!ok) return { ok: false, headers: rows[0] || [] };
+    const raw = toTrips(rows, header);
+    return Object.assign({ ok: true, raw }, audit(raw));
+  }
+  const cell = v => { v = v == null ? '' : String(v); if (/^[=+@\t]|^-(?!\d)/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  function toCSV(res) {
+    const L = [['Date', 'From', 'To', 'Business purpose', 'Category', 'Odometer start', 'Odometer end', 'Miles', 'Rate ($/mile)', 'Deduction ($)', 'Open issues']];
+    [...res.trips].sort((a, b) => (a.iso || '9').localeCompare(b.iso || '9') || a.n - b.n).forEach(t => L.push([t.iso || '', t.from, t.to, t.purpose, t.cat, t.odoStart, t.odoEnd, t.miles,
+      t.counted ? (t.rate / 100).toFixed(3) : '', t.counted ? t.deduction.toFixed(2) : '', res.issues.filter(i => i.n === t.n && i.level !== 'info').map(i => i.msg).join('; ')]));
+    return L.map(r => r.map(cell).join(',')).join('\r\n');
+  }
+  const api = { RATES, parseCSV, findHeader, parseDate, num, category, rateFor, toTrips, audit, auditText, toCSV };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LogMend = api;
+})(typeof self !== 'undefined' ? self : this);
+</script><script>
+const $=i=>document.getElementById(i),usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+function calc(){const a=LogMend.num($('m1').value||'0'),b=LogMend.num($('m2').value||'0');if(a==null||b==null||a<0||b<0){$('o1').textContent='–';$('o2').textContent='Enter miles as numbers.';return}$('o1').textContent=usd(a*.725+b*.76);$('o2').textContent=b>0?`Using 72.5¢ all year would leave out ${usd(b*.035)} of deduction. The tax you save on that depends on your tax rate.`:'Miles from July 1 on count at 76¢.'}
+$('m1').oninput=$('m2').oninput=calc;calc();
+const N={date:'unreadable or missing dates',year:'trips outside 2026',odometer:'odometer readings that run backwards',miles:'missing or invalid miles',mismatch:'miles that disagree with the odometer',long:'unusually long entries',category:'unknown categories',purpose:'missing business purpose',place:'missing destination',duplicate:'possible duplicates',rate:'amounts that don\u2019t match the 2026 rate',overlap:'overlapping odometer readings'};
+function run(text,sample){const r=LogMend.auditText(text),d=$('res');d.hidden=false;d.textContent='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;d.append(e);return e};
+if(!r.ok){el('h3','No date and miles columns found');el('p','The first row read: '+(r.headers.join(', ')||'(empty)')+'. Rename the headers to Date and Miles and try again.');return}
+const is=r.issues.filter(i=>i.level!=='info'),n=new Set(is.map(i=>i.n)).size,s=r.summary;
+el('h3',n?`${n} of ${s.trips} trips need${n===1?'s':''} attention`:`No problems found in ${s.trips} trips`);
+el('p',`${sample?'Sample log. ':''}Business deduction as recorded: ${usd(s.business)} (${usd(s.h1)} at 72.5¢ and ${usd(s.h2)} at 76¢).`).style.margin='10px 0';
+if(n){const c={};is.forEach(i=>c[i.code]=(c[i.code]||0)+1);const u=el('ul','');Object.entries(c).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{const l=document.createElement('li');l.textContent=`${v} × ${N[k]}`;u.append(l)});el('p','First one: trip '+is[0].n+'. '+is[0].msg+'.');const a=el('a','See and fix every trip for $9');a.className='btn';a.href='#buy'}
+else el('p','Your log looks complete, so you may not need LogMend. Keep it with your tax records.');}
+$('pick').onclick=()=>$('file').click();const read=f=>{if(!f)return;if(/\.(xlsx?|pdf|numbers)$/i.test(f.name)){$('res').hidden=false;$('res').textContent='That file type can\u2019t be read here. Save it as CSV and try again.';return}f.text().then(t=>run(t))};$('file').onchange=e=>{read(e.target.files[0]);e.target.value=''};
+['dragover','dragleave','drop'].forEach(v=>$('drop').addEventListener(v,e=>{e.preventDefault();$('drop').classList.toggle('on',v==='dragover');if(v==='drop')read(e.dataTransfer.files[0])}));
+$('demo').onclick=()=>run(`Date,From,To,Purpose,Odometer Start,Odometer End,Miles,Amount
+3/4/2026,Home office,Dayton OH,Client site visit,41200,41254,54,39.15
+3/9/2026,Home office,Springfield OH,,41254,41281,27,19.58
+5/18/2026,Home office,Columbus OH,Supplier pickup,42010,42151,141,102.23
+7/8/2026,Home office,Dayton OH,Client site visit,43300,43354,54,39.15
+7/8/2026,Home office,Dayton OH,Client site visit,43300,43354,54,39.15
+8/21/2026,Home office,,Estimate,44120,44102,18,13.05
+10/2/2026,Home office,Cincinnati OH,Trade show,45010,45118,108,82.08`,true);
+</script></body></html>
