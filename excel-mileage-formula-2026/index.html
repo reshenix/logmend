@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel and Google Sheets formula for the two 2026 IRS mileage rates</title>
+<meta name="description" content="Copy one formula to apply 72.5¢ through June 30 and 76¢ from July 1, 2026 to each trip in your mileage spreadsheet, plus totals for each half of the year.">
+<link rel="canonical" href="https://reshenix.github.io/logmend/excel-mileage-formula-2026/"><meta name="theme-color" content="#00573f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Overpass+Mono:wght@600&display=swap" rel="stylesheet">
+<style>:root{--sign:#00573f;--sign-d:#003f2e;--ink:#17201c;--mute:#56635d;--paper:#f7f8f4;--card:#fff;--line:#d5dbd4;--amber:#ffc20e;--red:#a92b1d;--sans:Overpass,"Helvetica Neue",Arial,sans-serif;--mono:"Overpass Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.015em;text-wrap:balance}p{margin:0}a{color:var(--sign)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.btn{display:inline-block;font:700 17px/1 var(--sans);padding:16px 22px 14px;border-radius:8px;border:2px solid var(--ink);background:var(--amber);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn:hover{background:#ffd047}.btn.alt{background:transparent;border-color:currentColor;color:inherit}.btn.alt:hover{background:rgba(0,0,0,.06)}
+:focus-visible{outline:3px solid #2b7fff;outline-offset:2px}
+label{font-weight:600;font-size:15px}input,select{font:inherit;padding:9px 10px;border:1px solid #9aa69f;border-radius:6px;background:#fff;color:var(--ink);width:100%}
+table{border-collapse:collapse;width:100%}.num{font-family:var(--mono);font-variant-numeric:tabular-nums}.err{color:var(--red)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:no-preference){.btn{transition:background .15s}}
+
+header{background:var(--sign);color:#fff;padding:18px 0}header a{color:#fff;text-decoration:none;font-size:22px}main{max-width:760px;padding-top:44px;padding-bottom:60px}h1{font-size:clamp(32px,5vw,46px);font-weight:800}h2{font-size:26px;margin:38px 0 10px}main p{margin:12px 0}pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;font:600 15px/1.5 var(--mono)}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}li{margin:7px 0}.btn{margin-top:8px}
+</style></head><body><header><div class="wrap"><a href="../"><b>LogMend</b></a></div></header><main class="wrap">
+<h1>One formula for both 2026 mileage rates</h1>
+<p>The IRS business rate is 72.5¢ a mile for trips through June 30, 2026 and 76¢ from July 1. The trip date decides which one applies, so a spreadsheet with a single rate needs a fix.</p>
+<h2>Deduction for each trip</h2><p>With the trip date in column A and business miles in column B, put this in C2 and fill down. It works in Excel and Google Sheets.</p>
+<pre>=IF(OR(A2="",B2=""),"",B2*IF(A2&lt;DATE(2026,7,1),0.725,0.76))</pre>
+<h2>Totals for each half of the year</h2><p>Miles from January to June:</p><pre>=SUMIFS(B:B,A:A,"&gt;="&amp;DATE(2026,1,1),A:A,"&lt;"&amp;DATE(2026,7,1))</pre><p>Miles from July to December:</p><pre>=SUMIFS(B:B,A:A,"&gt;="&amp;DATE(2026,7,1),A:A,"&lt;"&amp;DATE(2027,1,1))</pre>
+<h2>If every trip gets 76¢</h2><p>Your dates are probably stored as text. Excel and Sheets treat text as later than any date. Test one with <span class="num">=ISNUMBER(A2)</span>. If it says FALSE, add a helper column with <span class="num">=DATEVALUE(A2)</span>, format it as a date, and point the formulas at that column.</p>
+<h2>Rates for 2026</h2><table><thead><tr><th>Miles for</th><th>To June 30</th><th>From July 1</th></tr></thead><tbody><tr><td>Business</td><td>72.5¢</td><td>76¢</td></tr><tr><td>Medical, military moving</td><td>20.5¢</td><td>23.5¢</td></tr><tr><td>Charity</td><td>14¢</td><td>14¢</td></tr></tbody></table><p>Source: <a href="https://www.irs.gov/tax-professionals/standard-mileage-rates">IRS standard mileage rates</a>.</p>
+<h2>The rate is only half of it</h2><p>Each business trip also needs a date, miles, destination and business purpose. LogMend reads your CSV in the browser and lists the trips with gaps, duplicates or odometer errors. The check is free and your file isn't uploaded.</p><p><a class="btn" href="../#check">Check my log free</a></p>
+<p style="color:var(--mute);font-size:15px;margin-top:36px">General information, not tax advice. LogMend is not affiliated with the IRS.</p></main></body></html>
